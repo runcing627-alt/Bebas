@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceSmart - Celenganku Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F4F7FE;
+            --primary: #4361EE;
+            --gradient: linear-gradient(135deg, #4361EE 0%, #4CC9F0 100%);
+            --white: #ffffff;
+            --text-main: #2B3674;
+            --text-sec: #A3AED0;
+            --success: #05CD99;
+            --danger: #EE5D50;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); margin: 0; display: flex; justify-content: center; color: var(--text-main); }
+
+        .app-container { width: 100%; max-width: 420px; min-height: 100vh; padding: 20px; padding-bottom: 50px; }
+
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding: 0 5px; }
+        .avatar { width: 45px; height: 45px; background: var(--gradient); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; box-shadow: 0 10px 20px rgba(67, 97, 238, 0.2); }
+
+        /* Wishlist Section */
+        .wishlist-card { background: var(--white); border-radius: 24px; padding: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); margin-bottom: 20px; }
+        .image-container { width: 100%; height: 180px; background: #F0F3F9; border-radius: 20px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; border: 2px dashed #D1D9E6; cursor: pointer; margin-bottom: 15px; }
+        #preview-img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .upload-text { text-align: center; color: var(--text-sec); font-size: 0.85rem; }
+        .upload-text b { font-size: 1.5rem; display: block; margin-bottom: 5px; }
+
+        .wishlist-details input { border: none; background: transparent; font-family: 'Inter'; outline: none; width: 100%; }
+        #wishlist-name { font-weight: 700; font-size: 1.1rem; color: var(--text-main); margin-bottom: 5px; }
+        #wishlist-price { font-weight: 600; color: var(--primary); font-size: 0.9rem; }
+
+        .progress-container { width: 100%; height: 10px; background: #EEF2FF; border-radius: 10px; margin-top: 12px; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--gradient); width: 0%; transition: 1s cubic-bezier(0.17, 0.67, 0.83, 0.67); }
+
+        /* Balance Card */
+        .balance-card { background: var(--gradient); border-radius: 24px; padding: 25px; color: white; box-shadow: 0 15px 35px rgba(67, 97, 238, 0.3); margin-bottom: 25px; position: relative; overflow: hidden; }
+        .balance-card::after { content: ''; position: absolute; top: -50px; right: -50px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%; }
+        .balance-card p { margin: 0; font-size: 0.85rem; opacity: 0.9; letter-spacing: 0.5px; }
+        .balance-card h2 { margin: 10px 0 20px 0; font-size: 2.2rem; font-weight: 800; }
+        
+        .dash-row { display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px; }
+        .dash-item small { display: block; font-size: 0.7rem; opacity: 0.8; margin-bottom: 3px; }
+        .dash-item span { font-weight: 700; font-size: 0.95rem; }
+
+        /* Action Input */
+        .action-box { background: var(--white); border-radius: 22px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.02); margin-bottom: 30px; }
+        .action-box input { width: 100%; border: 2px solid #F0F3F9; padding: 15px; border-radius: 15px; font-size: 1.3rem; font-weight: 800; text-align: center; color: var(--text-main); margin-bottom: 15px; outline: none; }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        button { border: none; padding: 15px; border-radius: 15px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .btn-in { background: #EEF2FF; color: var(--primary); }
+        .btn-out { background: #FFF1F0; color: var(--danger); }
+        button:active { transform: scale(0.95); }
+
+        /* History */
+        .history-list { display: flex; flex-direction: column; gap: 12px; }
+        .log-item { background: var(--white); padding: 15px; border-radius: 18px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 10px rgba(0,0,0,0.01); }
+        .log-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .in-icon { background: #E6FFFB; color: var(--success); }
+        .out-icon { background: #FFF1F0; color: var(--danger); }
+        .log-text b { display: block; font-size: 0.9rem; }
+        .log-text small { color: var(--text-sec); font-size: 0.7rem; }
+        .log-amt { font-weight: 800; font-size: 0.95rem; }
+
+        .btn-reset { width: 100%; background: none; border: none; color: var(--text-sec); font-size: 0.7rem; text-decoration: underline; margin-top: 30px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <div class="avatar">Y</div>
+            <div><small style="color:var(--text-sec); display:block">Halo,</small><b>User Pintar</b></div>
+        </div>
+        <div style="font-size: 1.3rem">🔔</div>
+    </header>
+
+    <div class="wishlist-card">
+        <div class="image-container" onclick="document.getElementById('img-input').click()">
+            <div id="upload-msg" class="upload-text"><b>📷</b>Ketuk untuk pasang foto barang</div>
+            <img id="preview-img" src="">
+        </div>
+        <input type="file" id="img-input" hidden accept="image/*" onchange="uploadFoto(this)">
+        
+        <div class="wishlist-details">
+            <input type="text" id="wishlist-name" placeholder="Nama barang impian..." oninput="saveData()">
+            <div style="display: flex; align-items: center;">
+                <span style="font-size: 0.9rem; font-weight: 600; color: var(--primary); margin-right: 5px;">Target: Rp</span>
+                <input type="number" id="wishlist-price" placeholder="Harga" oninput="updateUI()">
+            </div>
+            <div class="progress-container">
+                <div id="bar" class="progress-bar"></div>
+            </div>
+            <small id="percent-text" style="font-size: 0.7rem; font-weight: 700; color: var(--primary); margin-top: 5px; display: block;">0% terkumpul</small>
+        </div>
+    </div>
+
+    <div class="balance-card">
+        <p>TOTAL SALDO AKTIF</p>
+        <h2 id="view-saldo">Rp 0</h2>
+        <div class="dash-row">
+            <div class="dash-item"><small>TOTAL MASUK</small><span id="view-in">Rp 0</span></div>
+            <div class="dash-item" style="text-align: right;"><small>TOTAL KELUAR</small><span id="view-out">Rp 0</span></div>
+        </div>
+    </div>
+
+    <div class="action-box">
+        <input type="number" id="nominal-input" placeholder="0">
+        <div class="btn-row">
+            <button class="btn-in" onclick="transaksi('in')">NABUNG (+)</button>
+            <button class="btn-out" onclick="transaksi('out')">JAJAN (-)</button>
+        </div>
+    </div>
+
+    <h4 style="margin: 0 0 15px 5px">Riwayat Transaksi</h4>
+    <div id="history-container" class="history-list"></div>
+
+    <button class="btn-reset" onclick="resetApp()">Reset Semua Data Aplikasi</button>
+</div>
+
+<script>
+    /* --- LOGIKA PINTAR --- */
+    let saldo = parseInt(localStorage.getItem('p_saldo')) || 0;
+    let logs = JSON.parse(localStorage.getItem('p_logs')) || [];
+    let foto = localStorage.getItem('p_foto') || "";
+    let namaBarang = localStorage.getItem('p_nama') || "";
+    let hargaTarget = localStorage.getItem('p_target') || 0;
+
+    function format(n) { return "Rp " + n.toLocaleString('id-ID'); }
+
+    function updateUI() {
+        // Update Dashboard
+        document.getElementById('view-saldo').innerText = format(saldo);
+        let masuk = logs.filter(l => l.type === 'in').reduce((a, b) => a + b.amt, 0);
+        let keluar = logs.filter(l => l.type === 'out').reduce((a, b) => a + b.amt, 0);
+        document.getElementById('view-in').innerText = format(masuk);
+        document.getElementById('view-out').innerText = format(keluar);
+
+        // Update Wishlist
+        let targetVal = parseInt(document.getElementById('wishlist-price').value) || 0;
+        let percent = targetVal > 0 ? (saldo / targetVal) * 100 : 0;
+        document.getElementById('bar').style.width = Math.min(percent, 100) + "%";
+        document.getElementById('percent-text').innerText = Math.floor(percent) + "% terkumpul";
+
+        // Render Riwayat
+        const container = document.getElementById('history-container');
+        container.innerHTML = logs.slice().reverse().slice(0, 5).map(item => `
+            <div class="log-item">
+                <div style="display:flex; gap:12px; align-items:center">
+                    <div class="log-icon ${item.type === 'in' ? 'in-icon' : 'out-icon'}">${item.type === 'in' ? '💰' : '🛒'}</div>
+                    <div class="log-text"><b>${item.type === 'in' ? 'Nabung' : 'Jajan'}</b><small>${item.date}</small></div>
+                </div>
+                <div class="log-amt" style="color:${item.type === 'in' ? 'var(--success)' : 'var(--danger)'}">
+                    ${item.type === 'in' ? '+' : '-'} ${format(item.amt)}
+                </div>
+            </div>
+        `).join('');
+
+        saveData();
+    }
+
+    function transaksi(tipe) {
+        const input = document.getElementById('nominal-input');
+        const amt = parseInt(input.value);
+        if(!amt || amt <= 0) return;
+        if(tipe === 'out' && amt > saldo) { alert("Saldo tidak cukup!"); return; }
+
+        saldo = (tipe === 'in') ? saldo + amt : saldo - amt;
+        const now = new Date();
+        const dateStr = now.getDate() + "/" + (now.getMonth()+1) + " • " + now.getHours() + ":" + now.getMinutes();
+        
+        logs.push({ type: tipe, amt: amt, date: dateStr });
+        input.value = "";
+        updateUI();
+    }
+
+    function uploadFoto(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                foto = e.target.result;
+                document.getElementById('preview-img').src = foto;
+                document.getElementById('preview-img').style.display = "block";
+                document.getElementById('upload-msg').style.display = "none";
+                saveData();
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('p_saldo', saldo);
+        localStorage.setItem('p_logs', JSON.stringify(logs));
+        localStorage.setItem('p_foto', foto);
+        localStorage.setItem('p_nama', document.getElementById('wishlist-name').value);
+        localStorage.setItem('p_target', document.getElementById('wishlist-price').value);
+    }
+
+    function init() {
+        document.getElementById('wishlist-name').value = namaBarang;
+        document.getElementById('wishlist-price').value = hargaTarget;
+        if(foto) {
+            document.getElementById('preview-img').src = foto;
+            document.getElementById('preview-img').style.display = "block";
+            document.getElementById('upload-msg').style.display = "none";
+        }
+        updateUI();
+    }
+
+    function resetApp() {
+        if(confirm("Hapus semua data tabungan dan foto?")) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
+
+    init();
+</script>
+</body>
+</html>
